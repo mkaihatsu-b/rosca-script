@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROSCA 営業スクリプト</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0F4C81;
+    --accent: #FF6B35;
+    --accent2: #FFD700;
+    --success: #2ECC71;
+    --warn: #E74C3C;
+    --bg: #F0F4F9;
+    --card: #FFFFFF;
+    --text: #1A2332;
+    --muted: #64748B;
+    --border: #DDE5F0;
+    --tag-open: #E8F5E9;
+    --tag-close: #FFF3E0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--primary);
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(15,76,129,0.3);
+  }
+
+  header h1 {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  header h1 .logo-badge {
+    background: var(--accent);
+    color: white;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    height: 8px;
+    width: 200px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent2);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* LAYOUT */
+  .main-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+
+  /* STEP INDICATOR */
+  .step-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .step-dot {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .step-dot .dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .step-dot.active .dot {
+    background: var(--primary);
+    color: white;
+  }
+  .step-dot.done .dot {
+    background: var(--success);
+    color: white;
+  }
+  .step-dot.active { color: var(--primary); }
+
+  /* SECTION CARD */
+  .section-card {
+    background: var(--card);
+    border-radius: 16px;
+    border: 2px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 20px;
+    display: none;
+    animation: slideIn 0.3s ease;
+  }
+  .section-card.active { display: block; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .phase-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .phase-reception { background: #E3E8FF; color: #3B5BDB; }
+  .phase-intro { background: #FFF3E0; color: #E65100; }
+  .phase-main { background: #E8F5E9; color: #1B5E20; }
+  .phase-qa { background: #FDE8FF; color: #6A0080; }
+  .phase-close { background: #E0F7FA; color: #006064; }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--primary);
+  }
+
+  .section-emoji {
+    font-size: 24px;
+  }
+
+  /* SCRIPT LINES */
+  .script-body { padding: 0 20px 20px; }
+
+  .script-block {
+    margin-bottom: 16px;
+  }
+
+  .script-block .label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .speech-bubble {
+    background: #EEF3FF;
+    border-left: 4px solid var(--primary);
+    border-radius: 0 12px 12px 0;
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+    position: relative;
+  }
+
+  .speech-bubble .highlight {
+    background: rgba(255,107,53,0.15);
+    border-radius: 4px;
+    padding: 0 4px;
+    font-weight: 700;
+    color: #C0392B;
+  }
+
+  .speech-bubble .fill-in {
+    background: var(--accent2);
+    border-radius: 4px;
+    padding: 0 5px;
+    font-weight: 700;
+    color: #5D4E00;
+  }
+
+  /* TIPS BOX */
+  .tip-box {
+    background: #FFFBEA;
+    border: 1px solid #F6D860;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #6B5900;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .tip-box .tip-icon { font-size: 16px; flex-shrink: 0; }
+
+  /* BRANCH SECTION */
+  .branch-title {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--primary);
+    background: #EEF3FF;
+    border-radius: 8px;
+    padding: 8px 14px;
+    margin: 16px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .objection-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .objection-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    cursor: pointer;
+    background: #F8FAFF;
+    transition: background 0.15s;
+    gap: 10px;
+  }
+  .objection-trigger:hover { background: #EEF3FF; }
+
+  .objection-q {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--warn);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .objection-arrow {
+    font-size: 16px;
+    color: var(--muted);
+    transition: transform 0.2s;
+  }
+  .objection-item.open .objection-arrow { transform: rotate(180deg); }
+
+  .objection-answer {
+    display: none;
+    padding: 12px 16px;
+    background: white;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  .objection-item.open .objection-answer { display: block; }
+
+  .objection-answer strong {
+    color: var(--primary);
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* KEYWORDS GRID */
+  .kw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .kw-card {
+    background: #F0FFF4;
+    border: 1px solid #A8D5B5;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #1B5E20;
+    line-height: 1.6;
+  }
+  .kw-card .kw-label {
+    font-weight: 800;
+    font-size: 13px;
+    margin-bottom: 2px;
+    color: #155724;
+  }
+
+  /* HEARING LIST */
+  .hearing-list {
+    list-style: none;
+  }
+  .hearing-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .hearing-list li:last-child { border-bottom: none; }
+  .hearing-list .num {
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* NAV BUTTONS */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 24px;
+    gap: 12px;
+  }
+
+  .btn {
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 800;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .btn-prev {
+    background: var(--border);
+    color: var(--muted);
+  }
+  .btn-prev:hover { background: #C8D3E8; color: var(--primary); }
+
+  .btn-next {
+    background: var(--primary);
+    color: white;
+    flex: 1;
+    justify-content: center;
+    max-width: 280px;
+    box-shadow: 0 4px 14px rgba(15,76,129,0.25);
+  }
+  .btn-next:hover {
+    background: #0A3D6B;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(15,76,129,0.35);
+  }
+
+  /* CHECKLIST */
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.1s;
+    border-radius: 6px;
+    padding: 10px 8px;
+  }
+  .check-item:hover { background: #F8FAFF; }
+  .check-item input[type=checkbox] {
+    width: 18px; height: 18px;
+    accent-color: var(--success);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .check-item.checked { color: var(--muted); text-decoration: line-through; }
+
+  /* COMPLETION */
+  .completion-screen {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .completion-screen .big-emoji { font-size: 60px; display: block; margin-bottom: 16px; }
+  .completion-screen h2 { font-size: 22px; font-weight: 900; color: var(--primary); margin-bottom: 8px; }
+  .completion-screen p { color: var(--muted); font-size: 14px; }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 16px 0;
+  }
+
+  /* TAG labels */
+  .tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+  .tag-yes { background: #D4EDDA; color: #155724; }
+  .tag-no  { background: #F8D7DA; color: #721C24; }
+  .tag-branch { background: #CCE5FF; color: #004085; }
+
+  /* TIMEREX BUTTON */
+  .timerex-wrap {
+    margin-top: 16px;
+    background: linear-gradient(135deg, #E8F5FF 0%, #F0FFF4 100%);
+    border: 2px dashed #4CAF50;
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .timerex-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1B5E20;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .timerex-label span { font-size: 20px; }
+  .timerex-label small {
+    display: block;
+    font-weight: 400;
+    color: #388E3C;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .btn-timerex {
+    background: #2ECC71;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Noto Sans JP', sans-serif;
+    box-shadow: 0 4px 14px rgba(46,204,113,0.35);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-timerex:hover {
+    background: #27AE60;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(46,204,113,0.45);
+  }
+
+  @media (max-width: 640px) {
+    .progress-bar-wrap { width: 100px; }
+    .btn { padding: 11px 18px; font-size: 13px; }
+    .kw-grid { grid-template-columns: 1fr; }
+    .timerex-wrap { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="logo-badge">ROSCA</span> 営業スクリプト</h1>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span id="progressLabel" style="font-size:12px;opacity:0.8;">ステップ 1 / 5</span>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+</header>
+
+<div class="main-wrap">
+
+  <!-- STEP DOTS -->
+  <div class="step-row" id="stepRow">
+    <div class="step-dot active" onclick="goTo(0)"><div class="dot">1</div> 受付突破</div>
+    <div style="color:#CCC;align-self:center;font-size:18px;">›</div>
+    <div class="step-dot" onclick="goTo(1)"><div class="dot">2</div> 導入トーク</div>
+    <div style="color:#CCC;align-self:center;font-size:18px;">›</div>
+    <div class="step-dot" onclick="goTo(2)"><div class="dot">3</div> メイントーク</div>
+    <div style="color:#CCC;align-self:center;font-size:18px;">›</div>
+    <div class="step-dot" onclick="goTo(3)"><div class="dot">4</div> 断り文句対応</div>
+    <div style="color:#CCC;align-self:center;font-size:18px;">›</div>
+    <div class="step-dot" onclick="goTo(4)"><div class="dot">5</div> ヒアリング</div>
+  </div>
+
+  <!-- ==================== STEP 1: 受付 ==================== -->
+  <div class="section-card active" id="step0">
+    <div class="section-header" style="background:#EEF3FF;">
+      <span class="section-emoji">📞</span>
+      <div>
+        <div class="phase-badge phase-reception">STEP 1</div>
+        <div class="section-title">受付突破トーク</div>
+      </div>
+    </div>
+    <div class="script-body">
+
+      <div class="script-block">
+        <div class="label">🎤 最初の一言（受付に繋がったら）</div>
+        <div class="speech-bubble">
+          お世話になっております。<br>
+          ロスカ株式会社の<span class="fill-in">【自分の名前】</span>と申します。<br><br>
+          <span class="highlight">中途・業務委託いずれでも構いません</span>ので、<br>
+          採用のご担当者様はいらっしゃいますでしょうか？
+        </div>
+        <div class="tip-box">
+          <span class="tip-icon">💡</span>
+          <span>ゆっくり・はっきり話す！「採用ご担当者様」と言うだけでOK。難しく考えない。</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="branch-title">🔀 「初めてのご連絡ですか？」と聞かれたら</div>
+
+      <div class="script-block">
+        <div class="speech-bubble">
+          いえ、御社の<span class="fill-in">【部署】</span>の<span class="fill-in">【担当者名】</span>様と面識がございまして、<br>
+          ご紹介いただいてのお電話でございます。<br><br>
+          過去に他のエージェント様経由で御社にエンジニアの<br>
+          業務委託をご紹介しておりまして、<br>
+          本日はそちらの件で追ってご連絡したいことがあり、<br>
+          ご連絡いたしました。
+        </div>
+        <div class="tip-box">
+          <span class="tip-icon">⚠️</span>
+          <span>紹介者がいない場合は「過去のご縁で…」と自然に流す。焦らずゆっくり。</span>
+        </div>
+      </div>
+
+      <div class="check-item" onclick="toggleCheck(this)">
+        <input type="checkbox"> 担当者に繋いでもらえたらOK ✅
+      </div>
+
+      <div class="nav-row">
+        <div></div>
+        <button class="btn btn-next" onclick="next()">担当者に繋がった ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 2: 導入 ==================== -->
+  <div class="section-card" id="step1">
+    <div class="section-header" style="background:#FFF3E0;">
+      <span class="section-emoji">👋</span>
+      <div>
+        <div class="phase-badge phase-intro">STEP 2</div>
+        <div class="section-title">担当者への導入トーク</div>
+      </div>
+    </div>
+    <div class="script-body">
+
+      <div class="script-block">
+        <div class="label">🎤 担当者が出たら</div>
+        <div class="speech-bubble">
+          お忙しいところ恐れ入ります。<br>
+          私、ロスカ株式会社の<span class="fill-in">【名前】</span>と申します。<br><br>
+
+          弊社は<span class="highlight">スマートHRさん・マネーフォワードさん</span>等に、<br>
+          ハイスキルなエンジニアのみを SES という形で<br>
+          正社員・業務委託問わずご紹介している企業でございます。
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="script-block">
+        <div class="label">🎤 次に「課題を引き出す」質問をする</div>
+        <div class="speech-bubble">
+          <span class="highlight">現在、エンジニアの採用は順調に進んでおりますでしょうか？</span>
+        </div>
+        <div class="tip-box">
+          <span class="tip-icon">🎯</span>
+          <span><b>シンプルに一言でOK！</b> 長く話すより端的に課題感を引き出す方が相手も答えやすい。YES でも NO でも次に進める。</span>
+        </div>
+        <div style="margin-top:10px;background:#F8F0FF;border:1px solid #D8B4FE;border-radius:10px;padding:10px 14px;font-size:12px;color:#5B21B6;">
+          <b>📝 もう少し前置きしたい場合（任意）</b><br>
+          「御社の求人を拝見しまして、採用の難易度が高そうだな、と感じたのですが…」<br>
+          →そのまま上の質問に繋げる
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-prev" onclick="prev()">‹ 戻る</button>
+        <button class="btn btn-next" onclick="next()">「順調です」と言われた ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 3: メイントーク ==================== -->
+  <div class="section-card" id="step2">
+    <div class="section-header" style="background:#E8F5E9;">
+      <span class="section-emoji">💼</span>
+      <div>
+        <div class="phase-badge phase-main">STEP 3</div>
+        <div class="section-title">メイントーク &amp; キラーワード</div>
+      </div>
+    </div>
+    <div class="script-body">
+
+      <div class="script-block">
+        <div class="label">🎤 YES の場合 → 興味を引く本題へ</div>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:#FFF3E0;border:1px solid #FFCC80;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:800;color:#E65100;margin-bottom:10px;">
+          ⭐ アポインターFB：他社との差別化が明確でわかりやすい！使いやすいトーク
+        </div>
+        <div class="speech-bubble">
+          ありがとうございます！<br><br>
+          弊社が、雇用形態は<span class="highlight">正社員でもフリーランスでも可能</span>で、<br>
+          とにかくハイスキルな人材を各社様にご紹介している企業でして。<br><br>
+          フリーランスとして採用した後、<br>
+          希望条件に応じて正社員に切り替えも可能でございます。<br><br>
+          他社さんの SES と大きく異なるのは、<br>
+          <span class="highlight">「将来起業を見据えているレベルの即戦力人材」</span>が<br>
+          在籍しているという点です。
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="branch-title">⭐ キラーワード一覧（商談中に使えるポイント）</div>
+      <div class="kw-grid">
+        <div class="kw-card">
+          <div class="kw-label">🔧 エンジニア出身のエージェント</div>
+          プロの目でスクリーニング済みの人材のみご紹介
+        </div>
+        <div class="kw-card">
+          <div class="kw-label">💰 定額制の手数料</div>
+          月 15万円ベース（上下調整あり）で分かりやすい
+        </div>
+        <div class="kw-card">
+          <div class="kw-label">📈 月300名流入</div>
+          毎月300名のエンジニアが登録
+        </div>
+        <div class="kw-card">
+          <div class="kw-label">🗄️ 総登録2万人DB</div>
+          幅広いスキル・経験の人材から選べる
+        </div>
+        <div class="kw-card">
+          <div class="kw-label">🎓 独自イベント</div>
+          週1回の自社イベント・独自コミュニティ保有
+        </div>
+        <div class="kw-card">
+          <div class="kw-label">🏢 30社以上の支援実績</div>
+          エンジャパン・DMM・コインチェック等
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="script-block">
+        <div class="label">🎤 アポを打診する（締めの一言）</div>
+        <div class="speech-bubble">
+          採用いただくまで費用は一切発生いたしません。<br><br>
+          一度 <span class="highlight">Web 上で 20 分程度</span>、具体的な人材のプロフィールも含めて<br>
+          ご紹介させていただく機会をいただけますと幸いです。<br><br>
+          <span class="highlight">来週か再来週</span>、どちらがご都合よろしいでしょうか？
+        </div>
+        <div class="tip-box">
+          <span class="tip-icon">✅</span>
+          <span>「都合の良い日を二択で聞く」のがポイント！相手に「行くか行かないか」ではなく「どっちにするか」を選ばせる。</span>
+        </div>
+      </div>
+
+      <div class="timerex-wrap">
+        <div class="timerex-label">
+          <span>📅</span>
+          <div>
+            日程調整はこちらから送付
+            <small>相手が都合のいい日時を自分で選べます</small>
+          </div>
+        </div>
+        <a href="https://timerex.net/s/a-murata/fdf7948f" target="_blank" class="btn-timerex">
+          📆 Timerex で日程調整
+        </a>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-prev" onclick="prev()">‹ 戻る</button>
+        <button class="btn btn-next" onclick="next()">断り文句が来た ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 4: 断り文句 ==================== -->
+  <div class="section-card" id="step3">
+    <div class="section-header" style="background:#FDE8FF;">
+      <span class="section-emoji">🛡️</span>
+      <div>
+        <div class="phase-badge phase-qa">STEP 4</div>
+        <div class="section-title">断り文句への切り返しトーク</div>
+      </div>
+    </div>
+    <div class="script-body">
+
+      <div class="branch-title">👇 よくある断り文句をタップして答えを確認</div>
+
+      <!-- objection items -->
+      <div class="objection-item">
+        <div class="objection-trigger" onclick="toggleObj(this)">
+          <div class="objection-q">❓ 費用はどのくらいですか？</div>
+          <div class="objection-arrow">▼</div>
+        </div>
+        <div class="objection-answer">
+          <strong>💬 切り返し</strong>
+          他社さんと異なり<b>定額制</b>を設けております。<br>
+          ただ、雇用形態やご要望の条件によって振れ幅がございますので、<br>
+          一度セッションのお時間をいただき、簡単にご紹介させてください。<br><br>
+          <span style="color:#888;font-size:12px;">※ニーズの不一致を防ぐため、まずはお客様のご要望をしっかりお伺いすることを重視しております。</span>
+        </div>
+      </div>
+
+      <div class="objection-item">
+        <div class="objection-trigger" onclick="toggleObj(this)">
+          <div class="objection-q">❓ 採用は足りています</div>
+          <div class="objection-arrow">▼</div>
+        </div>
+        <div class="objection-answer">
+          <strong>💬 切り返し</strong>
+          弊社サービスは、面談・ご紹介・掲載に際して<b>料金は一切発生せず</b>、<br>
+          採用していただいた時のみお支払いいただく形式です。<br><br>
+          まずは「どんな人材がいるか」情報提供の場として、<br>
+          Web 上でお時間をいただけませんでしょうか？
+        </div>
+      </div>
+
+      <div class="objection-item">
+        <div class="objection-trigger" onclick="toggleObj(this)">
+          <div class="objection-q">❓ 他社を利用しています</div>
+          <div class="objection-arrow">▼</div>
+        </div>
+        <div class="objection-answer">
+          <strong>💬 まず確認する</strong>
+          それは一般的な新卒・中途の求人サイトですか？<br>
+          それとも弊社のようなフリーランス紹介サービスですか？<br><br>
+          <b>▶ 新卒・中途サイトなら</b><br>
+          弊社は全く異なるサービスで、将来起業を見据えたトップ IT 人材のご紹介です。<br>
+          違いも含めてお時間いただけますか？<br><br>
+          <b>▶ フリーランス紹介なら</b><br>
+          実はほとんどのお客様が複数サービスを<b>併用</b>されています。<br>
+          採用まで料金ゼロですので、ぜひ一度お話を聞いてください。
+        </div>
+      </div>
+
+      <div class="objection-item">
+        <div class="objection-trigger" onclick="toggleObj(this)">
+          <div class="objection-q">❓ 他社でやっていて、窓口を増やしたくない</div>
+          <div class="objection-arrow">▼</div>
+        </div>
+        <div class="objection-answer">
+          <strong>💬 切り返し ①（窓口負担を否定する）</strong>
+          おっしゃる通りで、窓口が増えると管理が大変ですよね。<br>
+          ただ、弊社の場合は<b>担当者が一名で一気通貫</b>でご対応しますので、<br>
+          やり取りの手間を最小限に抑えられます。<br><br>
+          <strong>💬 切り返し ②（費用ゼロを強調する）</strong>
+          採用まで<b>一切費用は発生しない</b>ため、窓口を増やすリスクがない状態で<br>
+          どんな人材がいるかだけ確認していただけます。<br>
+          まずは 20 分だけ情報提供させてください。<br><br>
+          <strong>💬 切り返し ③（人材の質で差別化）</strong>
+          他社様の候補者と、弊社のエンジニア経験者がスクリーニングした候補者では<br>
+          <b>質が大きく異なります。</b><br>
+          一度具体的なプロフィールを見ていただいてから判断いただければ幸いです。
+          <div style="margin-top:10px;background:#FFF3E0;border-radius:8px;padding:8px 12px;font-size:11px;color:#E65100;">
+            💡 <b>ポイント</b>：「窓口増加＝手間」という不安を、「担当一名・費用ゼロ・質の違い」の3つで払拭する！
+          </div>
+        </div>
+      </div>
+
+      <div class="objection-item">
+        <div class="objection-trigger" onclick="toggleObj(this)">
+          <div class="objection-q">❓ 正社員しか採用しない</div>
+          <div class="objection-arrow">▼</div>
+        </div>
+        <div class="objection-answer">
+          <strong>💬 切り返し</strong>
+          弊社の人材 DB には「<b>正社員での仕事を探している方</b>」もいらっしゃいます。<br>
+          また、業務委託で一定期間稼働後、正社員転換した実績も多数ございます。<br><br>
+          今回のポジション、いつ頃までに何名ご採用のご予定ですか？
+        </div>
+      </div>
+
+      <div class="objection-item">
+        <div class="objection-trigger" onclick="toggleObj(this)">
+          <div class="objection-q">❓ 予算的にエージェントは難しい</div>
+          <div class="objection-arrow">▼</div>
+        </div>
+        <div class="objection-answer">
+          <strong>💬 切り返し</strong>
+          さようでございましたか。<br>
+          ご予算としてはどれくらいをご検討されていますか？<br><br>
+          ➡ 回答をもらったら：<br>
+          そのご予算の範囲であれば、ご紹介できる人材を見繕えますので、<br>
+          一度 20 分程度お打ち合わせの時間をいただけますか？
+        </div>
+      </div>
+
+      <div class="objection-item">
+        <div class="objection-trigger" onclick="toggleObj(this)">
+          <div class="objection-q">❓ フルタイム・出社ありの人が欲しい</div>
+          <div class="objection-arrow">▼</div>
+        </div>
+        <div class="objection-answer">
+          <strong>💬 切り返し</strong>
+          ご安心ください！現在弊社経由で稼働中の方の<b>約 40%</b>が<br>
+          週5フルコミットで仕事をお探しの方です。<br><br>
+          クライアント様との密なコミュニケーションを希望し、<br>
+          出社いただける方も多数いらっしゃいます。<br><br>
+          ちなみに、御社のエンジニアチームは皆様ご出社されていますか？
+        </div>
+      </div>
+
+      <div class="objection-item">
+        <div class="objection-trigger" onclick="toggleObj(this)">
+          <div class="objection-q">❓ 資料だけ送ってください</div>
+          <div class="objection-arrow">▼</div>
+        </div>
+        <div class="objection-answer">
+          <strong>💬 切り返し</strong>
+          他社様の情報が載っているため、資料を先にお送りすることが難しい状況です。<br><br>
+          当日、画面に投影しながらご説明させていただければと思います。<br>
+          まずはショートでお時間をいただけますか？
+        </div>
+      </div>
+
+      <div class="objection-item">
+        <div class="objection-trigger" onclick="toggleObj(this)">
+          <div class="objection-q">❓ HP見ておきます</div>
+          <div class="objection-arrow">▼</div>
+        </div>
+        <div class="objection-answer">
+          <strong>💬 切り返し</strong>
+          ありがとうございます！ただ、HP ではサービス概要のみで、<br>
+          個人情報の観点から<b>詳細なプロフィールは掲載していない</b>んです。<br><br>
+          ご面談であれば具体的なプロフィールもお伝えできますので、<br>
+          一度ショートでお時間をいただけますか？
+        </div>
+      </div>
+
+      <div class="objection-item">
+        <div class="objection-trigger" onclick="toggleObj(this)">
+          <div class="objection-q">❓ 1〜2人だけなので不要</div>
+          <div class="objection-arrow">▼</div>
+        </div>
+        <div class="objection-answer">
+          <strong>💬 切り返し</strong>
+          ぜひ聞いてください！<br>
+          一般的な採用媒体は<b>掲載料が別途発生</b>するので、<br>
+          1〜2名のためにコストをかけるのはもったいないですよね。<br><br>
+          弊社は<b>掲載料ゼロ・採用時のみ料金発生</b>なので、<br>
+          まずは具体的なプロフィールをお伝えするだけでも価値があります！
+        </div>
+      </div>
+
+      <div class="objection-item">
+        <div class="objection-trigger" onclick="toggleObj(this)">
+          <div class="objection-q">❓ ○○職はありますか？</div>
+          <div class="objection-arrow">▼</div>
+        </div>
+        <div class="objection-answer">
+          <strong>💬 切り返し</strong>
+          はい、ございます！<br>
+          弊社は月 300 名以上のフリーランスが在籍しており、<br>
+          エンジニア出身のエージェントが<b>複数回面接</b>をして通過した方のみをご紹介しています。<br><br>
+          当日、具体的なプロフィールもお伝えできますので、ぜひ一度お時間を！
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-prev" onclick="prev()">‹ 戻る</button>
+        <button class="btn btn-next" onclick="next()">アポが取れた！ ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 5: ヒアリング ==================== -->
+  <div class="section-card" id="step4">
+    <div class="section-header" style="background:#E0F7FA;">
+      <span class="section-emoji">📝</span>
+      <div>
+        <div class="phase-badge phase-close">STEP 5</div>
+        <div class="section-title">アポ確定後のヒアリングと締め</div>
+      </div>
+    </div>
+    <div class="script-body">
+
+      <div class="script-block">
+        <div class="label">🎤 日時を確定してから聞く情報</div>
+        <div class="speech-bubble">
+          ありがとうございます！<br>
+          それでは、<span class="fill-in">【○月●日（曜日）】</span>に<br>
+          Web 上でご案内させていただきます。<br><br>
+          数点確認させていただけますでしょうか？
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="branch-title">📋 確認チェックリスト（✅ チェックしながら進めよう）</div>
+
+      <ul class="hearing-list" id="hearingList">
+        <li>
+          <div class="num">1</div>
+          <div>
+            <b>オンライン MTG ツールの確認</b><br>
+            <span style="color:var(--muted);font-size:12px;">「Google Meet でよろしいでしょうか？」<br>ZOOM 希望の場合は、Timerex の自動リンクは無視してもらい、別途 ZOOM リンクを送る</span>
+          </div>
+        </li>
+        <li>
+          <div class="num">2</div>
+          <div>
+            <b>お名前・ご部署・お役職</b><br>
+            <span style="color:var(--muted);font-size:12px;">正式なお名前と役職をいただく</span>
+          </div>
+        </li>
+        <li>
+          <div class="num">3</div>
+          <div>
+            <b>メールアドレス・電話番号</b><br>
+            <span style="color:var(--muted);font-size:12px;">確認メールを送るために必須</span>
+          </div>
+        </li>
+        <li>
+          <div class="num">4</div>
+          <div>
+            <b>事業内容の確認（自社でエンジニア募集中の場合は聞かなくてOK）</b><br>
+            <span style="color:var(--muted);font-size:12px;">「自社サービス案件がメインですか？受託案件がメインですか？」<br>受託の場合 → 「請負契約メインですか？SES 事業メインですか？」</span>
+          </div>
+        </li>
+        <li>
+          <div class="num">5</div>
+          <div>
+            <b>どんなスキルの方をお探しか</b><br>
+            <span style="color:var(--muted);font-size:12px;">「現在どのようなスキルをお持ちの方をお探しですか？」<br>雇用形態（正社員・派遣・業務委託）の希望もあわせて確認</span>
+          </div>
+        </li>
+      </ul>
+
+      <div class="divider"></div>
+
+      <div class="script-block">
+        <div class="label">🎤 締めの一言</div>
+        <div class="speech-bubble">
+          それでは後ほど確認メールをお送りしますので、<br>
+          届き次第ご確認をお願いいたします。<br><br>
+          本日はお忙しい中、貴重なお時間をいただきまして<br>
+          誠にありがとうございました。<br><br>
+          <span class="fill-in">【担当者名】</span>様、当日は何卒よろしくお願いいたします。<br>
+          本日はそれでは失礼いたします。
+        </div>
+      </div>
+
+      <div class="completion-screen">
+        <span class="big-emoji">🎉</span>
+        <h2>お疲れ様でした！</h2>
+        <p>スクリプトを最後まで確認しました。<br>自信を持って電話しましょう！</p>
+      </div>
+
+      <div class="timerex-wrap" style="margin-bottom:8px;">
+        <div class="timerex-label">
+          <span>📅</span>
+          <div>
+            アポ取得後はすぐに日程調整リンクを送ろう！
+            <small>電話を切る前にURLを口頭で案内してもOK</small>
+          </div>
+        </div>
+        <a href="https://timerex.net/s/a-murata/fdf7948f" target="_blank" class="btn-timerex">
+          📆 Timerex で日程調整
+        </a>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-prev" onclick="prev()">‹ 戻る</button>
+        <button class="btn btn-next" onclick="goTo(0)">最初から確認 ↩</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let current = 0;
+  const total = 5;
+
+  function updateUI() {
+    // sections
+    document.querySelectorAll('.section-card').forEach((el, i) => {
+      el.classList.toggle('active', i === current);
+    });
+    // step dots
+    document.querySelectorAll('.step-dot').forEach((el, i) => {
+      el.classList.remove('active','done');
+      if (i === current) el.classList.add('active');
+      else if (i < current) el.classList.add('done');
+    });
+    // progress
+    const pct = Math.round((current / (total - 1)) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = 'ステップ ' + (current + 1) + ' / ' + total;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function next() {
+    if (current < total - 1) { current++; updateUI(); }
+  }
+  function prev() {
+    if (current > 0) { current--; updateUI(); }
+  }
+  function goTo(i) {
+    current = i; updateUI();
+  }
+
+  function toggleObj(trigger) {
+    const item = trigger.closest('.objection-item');
+    item.classList.toggle('open');
+  }
+
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    el.querySelector('input').checked = el.classList.contains('checked');
+  }
+
+  updateUI();
+</script>
+</body>
+</html>
